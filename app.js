@@ -16,7 +16,7 @@ function persist(){try{localStorage.setItem(key,JSON.stringify({notes,found,entr
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 document.querySelectorAll('.portrait').forEach((el,i)=>el.innerHTML=art(-1-i));
-gallery.innerHTML=photos.map((_,i)=>`<div class="photo pic" data-photo="${i}">${art(i)}</div>`).join('');
+gallery.innerHTML=photos.map((_,i)=>`<button type="button" aria-label="사진 ${i+1} 크게 보기" class="photo pic" data-photo="${i}">${art(i)}</button>`).join('');
 $('thumbs').innerHTML=photos.map((_,i)=>`<button class="photo thumb ${i===0?'active':''}" aria-current="${i===0}" aria-label="${i+1}번째 사진으로 이동"></button>`).join('');
 $('thumbs').addEventListener('click',e=>{
  const i=[...$('thumbs').children].indexOf(e.target.closest('button'));
@@ -39,6 +39,16 @@ $('overlay').querySelector('.modal').scrollTop=0;if(!$('overlay').classList.cont
 function dismiss(){const was=$('overlay').classList.contains('show');$('overlay').classList.remove('show');scroll.style.overflowY='auto';lockBackground();if(was&&previousFocus?.isConnected)previousFocus.focus({preventScroll:true});if(was)checkGallery()}
 function zoom(i){previousFocus=document.activeElement;$('zoom').innerHTML=art(i);$('zoom').classList.add('show');scroll.style.overflowY='hidden';lockBackground();$('lucky').classList.remove('show');$('zoom').focus({preventScroll:true})}
 function unzoom(){const was=$('zoom').classList.contains('show');$('zoom').classList.remove('show');scroll.style.overflowY='auto';lockBackground();if(was&&previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
+gallery.querySelectorAll('.pic').forEach((photo,i)=>photo.onclick=()=>zoom(i));
+gallery.style.touchAction='pan-x pan-y';
+$('zoom').style.touchAction='none';
+for(const area of [gallery,$('zoom')]){
+  const preventPinch=e=>{
+    if(e.cancelable && (e.type==='gesturestart'||e.touches.length>1)) e.preventDefault();
+  };
+  for(const type of ['gesturestart','touchstart','touchmove'])
+    area.addEventListener(type,preventPinch,{passive:false});
+}
 $('zoom').onclick=unzoom;$('zoom').onkeydown=e=>{if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();unzoom()}};
 function runHint(){clearTimeout(hintTimer);$('hint').classList.remove('run');void $('hint').offsetWidth;$('hint').classList.add('run');hintShown=true;hintTimer=setTimeout(()=>$('hint').classList.remove('run'),3000)}
 function checkGallery(){if(hintShown||$('overlay').classList.contains('show'))return;let a=$('galleryWrap').getBoundingClientRect(),b=scroll.getBoundingClientRect();if(a.top<b.bottom-150&&a.bottom>b.top+60)runHint()}
