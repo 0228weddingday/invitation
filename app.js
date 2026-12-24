@@ -152,11 +152,10 @@ let lastDay=new Date(Date.now()+32400000).getUTCDate();
 
 
 const opening=$('intro');
-const titles=['Spring','THE GARDEN','Nocturne','LETTERS','HARMONY','Poems','Lumière','MEMORIES','A Sunday','VOLUME II','In Bloom','CLASSICS'];
-const colors=['#43575a','#a65934','#343e33','#a98652','#59686a','#783d2c','#48472a','#916038','#384e49','#713a22','#b1905b','#4f3b32'];
+const colors=['#523434','#372828','#53312b','#402125','#4b3230','#352827','#46292a'];
 function spine(i){
- const n=i%12;
- return `<div class="spine" style="--cloth:${colors[n]};width:${36+i*17%22}px;height:${239+i*41%91}px"><i></i><span>${titles[n]}</span><em>${['✦','❦','◆','⁂'][i%4]}</em></div>`;
+ const n=i%7;
+ return `<div class="spine" style="--cloth:${colors[n]};width:${[46,36,51,41,54,46,39][n]}px;height:${[286,278,300,292,303,284,292][n]}px"></div>`;
 }
 opening.querySelector('.shelfwall').innerHTML=Array.from({length:5},(_,r)=>{
  const row=Array.from({length:14},(_,j)=>spine(r*17+j));
@@ -177,7 +176,7 @@ function startOpening(){
  void opening.offsetWidth;
  opening.classList.add('run');
  clearTimeout(introTimer);
- introTimer=setTimeout(endIntro,6200);
+ introTimer=setTimeout(endIntro,7000);
 }
 opening.addEventListener('animationend',e=>{if(e.animationName==='bookFade')endIntro()});
 $('replay').onclick=startOpening;
