@@ -174,7 +174,7 @@ fitInvitation();
 window.addEventListener('resize',fitInvitation);
 
 
-const directoryConfig={url:'',key:''};
+const directoryConfig={url:'https://zehphekwsitzjbyhzbvp.supabase.co',key:'sb_publishable_AHAEQRHs1SsG7qboyn6gzw_RTGeq2t8'};
 const familyLists=Object.create(null);
 function escDirectory(value){return esc(value)}
 async function loadDirectory(){
