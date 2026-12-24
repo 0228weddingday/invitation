@@ -281,10 +281,13 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 const uploadEndpoint='https://script.google.com/macros/s/AKfycbxKKAhwGhS5uLWEGOxhjVYBru_OToqhmEsVwFRNMTT8YyodgSSCa88KWnh5jVqzGK_7VA/exec';
-const photoTypes={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif'};
+const photoTypes={jfif:'image/jpeg',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif'};
 function photoType(f){
  const type=f.type.toLowerCase();
- return Object.values(photoTypes).includes(type)?type:(!type||type==='application/octet-stream')?photoTypes[f.name.split('.').pop().toLowerCase()]:null;
+ if(['image/jpg','image/pjpeg','image/jfif'].includes(type))return 'image/jpeg';
+ if(Object.values(photoTypes).includes(type))return type;
+ const ext=f.name.split('.').pop().toLowerCase();
+ return (!type||type==='application/octet-stream')&&Object.prototype.hasOwnProperty.call(photoTypes,ext)?photoTypes[ext]:null;
 }
 function photoData(file){
  return new Promise((resolve,reject)=>{
@@ -299,7 +302,10 @@ function showUpload(){
  show(`<h2>${simulate?'모의 전송':testingPhotos?'드라이브 저장 테스트':'사진 보내기'}</h2>
  <p>${simulate?'사진을 전송하거나 저장하지 않아요.':testingPhotos?'실제 하객 업로드 폴더에 저장돼요.':'두 사람에게 사진 원본을 보내 주세요.'}</p>
  ${photoTest==='drive'?'<input class="field" id="testCode" type="password" autocomplete="off" placeholder="테스트 코드 입력" aria-label="테스트 코드">':''}
- <input type="file" aria-label="보낼 사진 선택" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple class="field" id="files">
+ <label class="field" style="position:relative;min-height:48px;box-sizing:border-box;text-align:center;cursor:pointer">
+  <span>사진 선택하기</span>
+  <input type="file" aria-label="사진 선택하기" accept="image/*" multiple id="files" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px">
+ </label>
  <p class="muted">장당 15MB 이하 · JPG, PNG, WebP, HEIC, HEIF<br>원본에 촬영 위치가 포함될 수 있어요.</p>
  <progress style="width:100%" aria-label="전송 진행률" hidden></progress>
  <p id="fileCount" role="status" style="overflow-wrap:anywhere"></p>
@@ -354,7 +360,7 @@ function showUpload(){
    btn.textContent='확인';
    btn.disabled=false;
    btn.onclick=dismiss;
-   input.hidden=true;
+   input.parentElement.style.display='none';
   }
  };
 }
