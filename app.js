@@ -151,37 +151,32 @@ function lockBackground(){
 let lastDay=new Date(Date.now()+32400000).getUTCDate();
 
 
-const opening=$('intro');
-const titles=['Spring','THE GARDEN','Nocturne','LETTERS','HARMONY','Poems','Lumière','MEMORIES','A Sunday','VOLUME II','In Bloom','CLASSICS'];
-const colors=['#43575a','#a65934','#343e33','#a98652','#59686a','#783d2c','#48472a','#916038','#384e49','#713a22','#b1905b','#4f3b32'];
-function spine(i){
- const n=i%12;
- return `<div class="spine" style="--cloth:${colors[n]};width:${36+i*17%22}px;height:${239+i*41%91}px"><i></i><span>${titles[n]}</span><em>${['✦','❦','◆','⁂'][i%4]}</em></div>`;
-}
-opening.querySelector('.shelfwall').innerHTML=Array.from({length:5},(_,r)=>{
- const row=Array.from({length:14},(_,j)=>spine(r*17+j));
- if(r===2)row.splice(7,0,'<div style="flex:none;width:48px"></div>');
- return '<div class="libraryRow">'+row.join('')+'</div>';
-}).join('');
-let introTimer;
-function endIntro(){
- clearTimeout(introTimer);
- opening.hidden=true;
- opening.classList.remove('run');
-}
+const opening=$('intro');if(testingPhotos)opening.hidden=true;
 function startOpening(){
- if(testingPhotos||matchMedia('(prefers-reduced-motion: reduce)').matches)return endIntro();
- scroll.scrollTop=0;
- opening.hidden=false;
- opening.classList.remove('run');
- void opening.offsetWidth;
- opening.classList.add('run');
- clearTimeout(introTimer);
- introTimer=setTimeout(endIntro,6200);
+  scroll.scrollTop=0;
+  opening.hidden=false;
+  opening.classList.remove('run');
+  void opening.offsetWidth;
+  opening.classList.add('run');
 }
-opening.addEventListener('animationend',e=>{if(e.animationName==='bookFade')endIntro()});
 $('replay').onclick=startOpening;
-startOpening();
+const canvas=opening.querySelector('.shopCanvas');
+function sizeOpening(){
+ const host=$('phone');
+ canvas.style.setProperty('--shop-scale',Math.max(host.clientWidth/393,host.clientHeight/852));
+}
+sizeOpening();
+new ResizeObserver(sizeOpening).observe($('phone'));
+const loadLayer=img=>img.decode?img.decode():new Promise((ok,fail)=>{
+ if(img.complete)return img.naturalWidth?ok():fail();
+ img.onload=ok;img.onerror=fail;
+});
+const timeout=setTimeout(()=>{opening.hidden=true},8000);
+Promise.all([...opening.querySelectorAll('img')].map(loadLayer)).then(()=>{
+ clearTimeout(timeout);
+ if(!opening.hidden)requestAnimationFrame(startOpening);
+},()=>{clearTimeout(timeout);opening.hidden=true});
+
 if(!testingPhotos)startMusic();
 function openNotice(){
 
@@ -202,7 +197,7 @@ function fitInvitation(){
   const width=document.documentElement.clientWidth;
   const scale=width<=500 ? width/393 : 1;
   document.body.style.setProperty('--fit',String(scale));
-
+  sizeOpening();
 }
 fitInvitation();
 window.addEventListener('resize',fitInvitation);
