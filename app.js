@@ -14,7 +14,7 @@ $('thumbs').addEventListener('click',e=>{
  if(i>=0)gallery.scrollTo({left:i*(gallery.children[1].offsetLeft-gallery.children[0].offsetLeft),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
 });
 $('cal').innerHTML=['일','월','화','수','목','금','토','',...Array.from({length:28},(_,i)=>i+1)].map(n=>`<span class="${n===28?'date':''}">${n}</span>`).join('');
-function dateMode(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>+parts.find(p=>p.type===t).value;const d=Math.round((Date.UTC(2027,1,28)-Date.UTC(get('year'),get('month')-1,get('day')))/86400000);$('day').textContent=eventDay||d===0?'오늘, 결혼합니다!':d>0?'결혼식까지 '+d+'일 남았습니다':'결혼한 지 '+Math.abs(d)+'일';$('uploadBtn').textContent='사진 업로드 준비 중';$('uploadBtn').disabled=true;$('dateTest').textContent=eventDay?'현재 날짜로 복귀':'예식 당일 모드'}dateMode();setInterval(()=>{const day=new Date(Date.now()+32400000).getUTCDate();if(day!==lastDay){lastDay=day;dateMode()}},1000);document.addEventListener('visibilitychange',dateMode);
+function dateMode(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>+parts.find(p=>p.type===t).value;const d=Math.round((Date.UTC(2027,1,28)-Date.UTC(get('year'),get('month')-1,get('day')))/86400000);$('day').textContent=eventDay||d===0?'오늘, 결혼합니다!':d>0?'결혼식까지 '+d+'일 남았습니다':'결혼한 지 '+Math.abs(d)+'일';$('uploadBtn').textContent=d>0?'2월 28일 사진 업로드 OPEN':'사진 업로드하기';$('uploadBtn').disabled=d>0;$('dateTest').textContent=eventDay?'현재 날짜로 복귀':'예식 당일 모드'}dateMode();setInterval(()=>{const day=new Date(Date.now()+32400000).getUTCDate();if(day!==lastDay){lastDay=day;dateMode()}},1000);document.addEventListener('visibilitychange',dateMode);
 function card(n,i){return `<button class="note ${n.side==='신랑 측'?'groom':n.side==='공통'?'common':''}" data-note="${esc(n.id)}"><span class="tab">${esc(n.side)}</span><span class="paper"><b>${esc(n.name)}</b><span>↗</span></span></button>`}
 function render(){
  $('notes').hidden=!notes.length;
@@ -27,7 +27,7 @@ function show(html){
   if($('overlay').classList.contains('show')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
     $('modalBody').animate([{opacity:0},{opacity:1}],{duration:280});
 $('overlay').querySelector('.modal').scrollTop=0;if(!$('overlay').classList.contains('show'))previousFocus=document.activeElement;$('modalBody').innerHTML=html;$('overlay').classList.add('show');scroll.style.overflowY='hidden';lockBackground();$('lucky').classList.remove('show');$('close').focus({preventScroll:true})}
-function dismiss(){const was=$('overlay').classList.contains('show');$('overlay').classList.remove('show');scroll.style.overflowY='auto';lockBackground();if(was&&previousFocus?.isConnected)previousFocus.focus({preventScroll:true});if(was)checkGallery()}
+function dismiss(){if($('close').disabled)return;const was=$('overlay').classList.contains('show');$('overlay').classList.remove('show');scroll.style.overflowY='auto';lockBackground();if(was&&previousFocus?.isConnected)previousFocus.focus({preventScroll:true});if(was)checkGallery()}
 function zoom(i){previousFocus=document.activeElement;$('zoom').innerHTML=art(i);$('zoom').classList.add('show');scroll.style.overflowY='hidden';lockBackground();$('lucky').classList.remove('show');$('zoom').focus({preventScroll:true})}
 function unzoom(){const was=$('zoom').classList.contains('show');$('zoom').classList.remove('show');scroll.style.overflowY='auto';lockBackground();if(was&&previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
 gallery.querySelectorAll('.pic').forEach((photo,i)=>photo.onclick=()=>zoom(i));
@@ -67,10 +67,10 @@ function renderTicket(){
 renderTicket();
 function ticket(){show(entry?`<div class="ticket"><p>2027년 2월 28일</p><h2>상품 응모 확인증</h2><hr><b>${esc(entry.name)} 님</b><p>응모 번호 ${esc(entry.no)}</p><strong>응모 완료</strong><hr><p>두 사람이 준비한 작은 선물</p><small>시안용 확인증 · 실제 응모 없음</small></div>`:'<div class="ticket"><p>두 사람이 준비한 작은 선물</p><h2>행운을 발견했어요!</h2><p>숨겨진 야구공을 찾으셨군요.<br>상품 응모 기회를 획득했습니다.</p><form id="entryForm"><label for="entryName">성함</label><input id="entryName" class="field" required maxlength="40"><button class="wide solid">응모하기</button></form><button id="later">나중에 응모하기</button></div>')}
 $('lucky').onclick=()=>{found=true;$('lucky').classList.remove('show');clearTimeout(appearTimer);persist();renderTicket();ticket()};
-function modal(k){if(k==='write')show('<h2>축하 남기기</h2><form id="noteForm"><label>성함<input name="name" class="field" required maxlength="25"></label><label>구분<select name="side" class="field"><option>신랑 측</option><option>신부 측</option><option>공통</option></select></label><label>축하 메시지<textarea name="msg" class="field" rows="5" maxlength="300" required></textarea></label><button class="wide solid">등록하기</button></form><p class="muted">이름과 축하 메시지는 청첩장을 보는 분들께 공개됩니다.</p>');else if(k==='all')show('<h2>방명록</h2><div class="notes">'+notes.map(card).join('')+'</div>');else if(k==='schedule')show('<h2>일정 저장</h2><p>2027년 2월 28일 일요일</p><p>그랜드 머큐어 앰배서더 창원</p><p class="muted">낮 12시 20분 · 그랜드볼룸</p><button class="wide solid" id="ics">캘린더에 추가하기</button>');else if(k==='upload')show('<h2>사진 보내기</h2><p>여러분이 담은 우리의 결혼식</p><input type="file" accept="image/*,.heic" multiple class="field" id="files"><div id="fileCount" class="muted"></div><button class="wide solid" id="send">사진 전송하기</button><p class="muted">파일 선택만 테스트합니다. 실제 업로드는 하지 않습니다.</p>')}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.open)modal(b.dataset.open);if(b.dataset.note!==undefined){let n=notes.find(row=>row.id===b.dataset.note);if(!n)return;show(`<div class="ticket"><small>${esc(n.side)}</small><h2>축하 메시지</h2><p style="min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.msg)}</p><p style="text-align:right">보낸 사람 · ${esc(n.name)}</p><button data-open="all">전체 목록</button></div>`)}if(b.classList.contains('demo'))toast('실제 정보 연동 전인 시안입니다.');if(b.id==='checkTicket')ticket();if(b.id==='later')dismiss();if(b.id==='send')toast($('files').files.length?$('files').files.length+'장 선택 완료 · 실제 전송 없음':'사진을 먼저 선택해 주세요.')});
+function modal(k){if(k==='write')show('<h2>축하 남기기</h2><form id="noteForm"><label>성함<input name="name" class="field" required maxlength="25"></label><label>구분<select name="side" class="field"><option>신랑 측</option><option>신부 측</option><option>공통</option></select></label><label>축하 메시지<textarea name="msg" class="field" rows="5" maxlength="300" required></textarea></label><button class="wide solid">등록하기</button></form><p class="muted">이름과 축하 메시지는 청첩장을 보는 분들께 공개됩니다.</p>');else if(k==='all')show('<h2>방명록</h2><div class="notes">'+notes.map(card).join('')+'</div>');else if(k==='schedule')show('<h2>일정 저장</h2><p>2027년 2월 28일 일요일</p><p>그랜드 머큐어 앰배서더 창원</p><p class="muted">낮 12시 20분 · 그랜드볼룸</p><button class="wide solid" id="ics">캘린더에 추가하기</button>');else if(k==='upload')showUpload()}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.open)modal(b.dataset.open);if(b.dataset.note!==undefined){let n=notes.find(row=>row.id===b.dataset.note);if(!n)return;show(`<div class="ticket"><small>${esc(n.side)}</small><h2>축하 메시지</h2><p style="min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.msg)}</p><p style="text-align:right">보낸 사람 · ${esc(n.name)}</p><button data-open="all">전체 목록</button></div>`)}if(b.classList.contains('demo'))toast('실제 정보 연동 전인 시안입니다.');if(b.id==='checkTicket')ticket();if(b.id==='later')dismiss();});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='noteForm'){const f=new FormData(e.target),name=f.get('name').trim(),msg=f.get('msg').trim();if(!name||!msg){toast('성함과 메시지를 입력해주세요.');return}saveGuest(e.target,name,f.get('side'),msg)}else if(e.target.id==='entryForm'){const name=$('entryName').value.trim();if(!name)return toast('성함을 입력해주세요.');entry={name,no:'DEMO-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()};persist();renderTicket();ticket()}});
-document.addEventListener('change',e=>{if(e.target.id==='files')$('fileCount').textContent=e.target.files.length+'장의 사진이 선택되었습니다.'});$('close').onclick=dismiss;$('overlay').onclick=e=>{if(e.target===$('overlay'))dismiss()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom').classList.contains('show'))unzoom();else dismiss()}});
+$('close').onclick=dismiss;$('overlay').onclick=e=>{if(e.target===$('overlay'))dismiss()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom').classList.contains('show'))unzoom();else dismiss()}});
 $('copy').onclick=async()=>{if(location.protocol==='file:'){toast('로컬 시안입니다. 공개 주소는 배포 후 연결됩니다.');return}try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('주소를 복사했습니다.')}catch{toast('복사가 지원되지 않습니다.')}};
 $('hintTest').onclick=()=>{scroll.scrollTop=$('galleryWrap').offsetTop-65;runHint()};$('test').onclick=()=>{if(found)ticket();else appear()};$('dateTest').onclick=()=>{eventDay=!eventDay;dateMode()};$('reset').onclick=()=>{found=false;entry=null;hintShown=false;eventDay=false;lp=false;playing=false;$('record').inert=true;$('music').setAttribute('aria-expanded','false');$('arm').setAttribute('aria-pressed','false');persist();render();renderTicket();dismiss();unzoom();$('lucky').classList.remove('show');$('record').classList.remove('show');$('disc').classList.remove('play');$('arm').classList.remove('play');updateMusic();scroll.scrollTop=0;gallery.scrollLeft=0;document.querySelectorAll('details').forEach(d=>d.open=false);dateMode();schedule()};schedule();checkGallery();
 
@@ -276,3 +276,77 @@ loadGuests();
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&!saving&&!$('overlay').classList.contains('show'))loadGuests();
 });
+
+const uploadEndpoint='https://script.google.com/macros/s/AKfycbxKKAhwGhS5uLWEGOxhjVYBru_OToqhmEsVwFRNMTT8YyodgSSCa88KWnh5jVqzGK_7VA/exec';
+const photoTypes={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif'};
+function photoType(f){
+ const type=f.type.toLowerCase();
+ return Object.values(photoTypes).includes(type)?type:(!type||type==='application/octet-stream')?photoTypes[f.name.split('.').pop().toLowerCase()]:null;
+}
+function photoData(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result.split(',')[1]);
+  reader.onerror=reader.onabort=()=>reject(Error('read'));
+  reader.readAsDataURL(file);
+ });
+}
+function showUpload(){
+ if($('uploadBtn').disabled)return;
+ show(`<h2>사진 보내기</h2><p>두 사람에게 사진 원본을 보내 주세요.</p>
+ <input type="file" aria-label="보낼 사진 선택" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple class="field" id="files">
+ <p class="muted">장당 15MB 이하 · JPG, PNG, WebP, HEIC, HEIF<br>원본에 촬영 위치가 포함될 수 있어요.</p>
+ <progress style="width:100%" aria-label="전송 진행률" hidden></progress>
+ <p id="fileCount" role="status" style="overflow-wrap:anywhere"></p>
+ <button class="wide solid" id="send" disabled>사진 전송하기</button>`);
+ const input=$('files'),status=$('fileCount'),btn=$('send'),bar=$('modalBody').querySelector('progress');
+ let queue=[],total=0;
+ input.onchange=()=>{
+  bar.hidden=true;
+  queue=Array.from(input.files);
+  total=queue.length;
+  const invalid=queue.find(f=>!f.size||f.size>15*1024*1024||!photoType(f));
+  btn.disabled=!total||!!invalid;
+  btn.textContent='사진 전송하기';
+  status.textContent=invalid?invalid.name+'의 형식이나 용량을 확인하고 다시 선택해 주세요.':total+'장 선택';
+ };
+ btn.onclick=async()=>{
+  if(!queue.length||btn.disabled)return;
+  btn.disabled=input.disabled=$('close').disabled=true;
+  btn.textContent='전송 중…';
+  bar.hidden=false;
+  bar.max=total;
+  bar.value=total-queue.length;
+  const failed=[];
+  try{
+   for(const file of queue){
+    status.textContent=(bar.value+1)+' / '+total+'장 전송 중 · 화면을 닫지 마세요.';
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),120000);
+    try{
+     const base64=await photoData(file);
+     const res=await fetch(uploadEndpoint,{method:'POST',credentials:'omit',signal:ctrl.signal,
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({type:photoType(file),base64})});
+     if(!res.ok||(await res.json()).success!==true)failed.push(file);
+    }catch{failed.push(file)}
+    finally{clearTimeout(timer)}
+    bar.value++;
+   }
+  }finally{
+   input.disabled=$('close').disabled=false;
+  }
+  queue=failed;
+  bar.value=total-failed.length;
+  if(failed.length){
+   status.textContent=bar.value+'장 저장 완료 · '+failed.length+'장 저장 미확인. 다시 보내면 중복될 수 있어요.';
+   btn.textContent='미확인 사진만 다시 보내기';
+   btn.disabled=false;
+  }else{
+   status.textContent=total+'장 모두 저장됐어요. 고맙습니다!';
+   input.value='';
+   btn.textContent='확인';
+   btn.disabled=false;
+   btn.onclick=dismiss;
+   input.hidden=true;
+  }
+ };
+}
