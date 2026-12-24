@@ -96,7 +96,7 @@ document.addEventListener('click',async e=>{
   }
   if(e.target.closest('.share')){
     if(!navigator.share||location.protocol==='file:')return $('copy').click();
-    try{await navigator.share({title:document.title,url:location.href.split('#')[0]})}
+    try{await navigator.share({title:document.querySelector('meta[property="og:title"]')?.content.trim() || document.title,url:location.href.split('#')[0]})}
     catch(err){if(err.name!=='AbortError')$('copy').click()}
   }
 });
