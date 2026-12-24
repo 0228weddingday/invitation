@@ -1,18 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id), scroll=$('scroll'), gallery=$('gallery');
 const key='wedding-0228-demo-v1';
-const initialNotes=()=>[];
-function readNotes(saved){
- const notes=Array.isArray(saved.notes)?saved.notes:[];
- if(saved.notesVersion===2||notes.length<12)return notes;
- const sample=notes.slice(-12);
- const demo=sample.every((n,i)=>n.name==='김박이최정한강윤임오조서'[i]+'○○'&&
-   n.msg==='두 사람의 결혼을 진심으로 축하합니다!'&&n.side===(i===4?'공통':i%2?'신부 측':'신랑 측'));
- return demo?notes.slice(0,-12):notes;
-}
 let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
-let notes=readNotes(saved),found=!!saved.found,entry=saved.entry||null,playing=false,lp=false,eventDay=false,hintShown=false,appearTimer,hideTimer,hintTimer,toastTimer,armStart=null;
-function persist(){try{localStorage.setItem(key,JSON.stringify({notes,found,entry,notesVersion:2}))}catch{toast("저장 공간을 사용할 수 없어요. 새로고침하면 기록이 사라집니다.")}}
+let notes=[],found=!!saved.found,entry=saved.entry||null,playing=false,lp=false,eventDay=false,hintShown=false,appearTimer,hideTimer,hintTimer,toastTimer,armStart=null;
+function persist(){try{localStorage.setItem(key,JSON.stringify({found,entry}))}catch{toast("저장 공간을 사용할 수 없어요. 새로고침하면 기록이 사라집니다.")}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 document.querySelectorAll('.portrait').forEach((el,i)=>el.innerHTML=art(-1-i));
@@ -24,7 +15,7 @@ $('thumbs').addEventListener('click',e=>{
 });
 $('cal').innerHTML=['일','월','화','수','목','금','토','',...Array.from({length:28},(_,i)=>i+1)].map(n=>`<span class="${n===28?'date':''}">${n}</span>`).join('');
 function dateMode(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>+parts.find(p=>p.type===t).value;const d=Math.round((Date.UTC(2027,1,28)-Date.UTC(get('year'),get('month')-1,get('day')))/86400000);$('day').textContent=eventDay||d===0?'오늘, 결혼합니다!':d>0?'결혼식까지 '+d+'일 남았습니다':'결혼한 지 '+Math.abs(d)+'일';$('uploadBtn').textContent='사진 업로드 준비 중';$('uploadBtn').disabled=true;$('dateTest').textContent=eventDay?'현재 날짜로 복귀':'예식 당일 모드'}dateMode();setInterval(()=>{const day=new Date(Date.now()+32400000).getUTCDate();if(day!==lastDay){lastDay=day;dateMode()}},1000);document.addEventListener('visibilitychange',dateMode);
-function card(n,i){return `<button class="note ${n.side==='신랑 측'?'groom':n.side==='공통'?'common':''}" data-note="${i}"><span class="tab">${esc(n.side)}</span><span class="paper"><b>${esc(n.name)}</b><span>↗</span></span></button>`}
+function card(n,i){return `<button class="note ${n.side==='신랑 측'?'groom':n.side==='공통'?'common':''}" data-note="${esc(n.id)}"><span class="tab">${esc(n.side)}</span><span class="paper"><b>${esc(n.name)}</b><span>↗</span></span></button>`}
 function render(){
  $('notes').hidden=!notes.length;
  document.querySelector('.book [data-open="all"]').hidden=notes.length<=6;
@@ -76,12 +67,12 @@ function renderTicket(){
 renderTicket();
 function ticket(){show(entry?`<div class="ticket"><p>2027년 2월 28일</p><h2>상품 응모 확인증</h2><hr><b>${esc(entry.name)} 님</b><p>응모 번호 ${esc(entry.no)}</p><strong>응모 완료</strong><hr><p>두 사람이 준비한 작은 선물</p><small>시안용 확인증 · 실제 응모 없음</small></div>`:'<div class="ticket"><p>두 사람이 준비한 작은 선물</p><h2>행운을 발견했어요!</h2><p>숨겨진 야구공을 찾으셨군요.<br>상품 응모 기회를 획득했습니다.</p><form id="entryForm"><label for="entryName">성함</label><input id="entryName" class="field" required maxlength="40"><button class="wide solid">응모하기</button></form><button id="later">나중에 응모하기</button></div>')}
 $('lucky').onclick=()=>{found=true;$('lucky').classList.remove('show');clearTimeout(appearTimer);persist();renderTicket();ticket()};
-function modal(k){if(k==='write')show('<h2>축하 남기기</h2><form id="noteForm"><label>성함<input name="name" class="field" required maxlength="25"></label><label>구분<select name="side" class="field"><option>신랑 측</option><option>신부 측</option><option>공통</option></select></label><label>축하 메시지<textarea name="msg" class="field" rows="5" maxlength="300" required></textarea></label><button class="wide solid">등록하기</button></form><p class="muted">현재 브라우저에만 저장됩니다.</p>');else if(k==='all')show('<h2>방명록</h2><div class="notes">'+notes.map(card).join('')+'</div>');else if(k==='schedule')show('<h2>일정 저장</h2><p>2027년 2월 28일 일요일</p><p>그랜드 머큐어 앰배서더 창원</p><p class="muted">낮 12시 20분 · 그랜드볼룸</p><button class="wide solid" id="ics">캘린더에 추가하기</button>');else if(k==='upload')show('<h2>사진 보내기</h2><p>여러분이 담은 우리의 결혼식</p><input type="file" accept="image/*,.heic" multiple class="field" id="files"><div id="fileCount" class="muted"></div><button class="wide solid" id="send">사진 전송하기</button><p class="muted">파일 선택만 테스트합니다. 실제 업로드는 하지 않습니다.</p>')}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.open)modal(b.dataset.open);if(b.dataset.note!==undefined){let n=notes[+b.dataset.note];show(`<div class="ticket"><small>${esc(n.side)}</small><h2>축하 메시지</h2><p style="min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.msg)}</p><p style="text-align:right">보낸 사람 · ${esc(n.name)}</p><button data-open="all">전체 목록</button></div>`)}if(b.classList.contains('demo'))toast('실제 정보 연동 전인 시안입니다.');if(b.id==='checkTicket')ticket();if(b.id==='later')dismiss();if(b.id==='send')toast($('files').files.length?$('files').files.length+'장 선택 완료 · 실제 전송 없음':'사진을 먼저 선택해 주세요.')});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='noteForm'){const f=new FormData(e.target),name=f.get('name').trim(),msg=f.get('msg').trim();if(!name||!msg){toast('성함과 메시지를 입력해주세요.');return}notes.unshift({name,side:f.get('side'),msg});persist();render();dismiss();toast('현재 브라우저에 축하 메시지가 추가됐어요.')}else if(e.target.id==='entryForm'){const name=$('entryName').value.trim();if(!name)return toast('성함을 입력해주세요.');entry={name,no:'DEMO-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()};persist();renderTicket();ticket()}});
+function modal(k){if(k==='write')show('<h2>축하 남기기</h2><form id="noteForm"><label>성함<input name="name" class="field" required maxlength="25"></label><label>구분<select name="side" class="field"><option>신랑 측</option><option>신부 측</option><option>공통</option></select></label><label>축하 메시지<textarea name="msg" class="field" rows="5" maxlength="300" required></textarea></label><button class="wide solid">등록하기</button></form><p class="muted">이름과 축하 메시지는 청첩장을 보는 분들께 공개됩니다.</p>');else if(k==='all')show('<h2>방명록</h2><div class="notes">'+notes.map(card).join('')+'</div>');else if(k==='schedule')show('<h2>일정 저장</h2><p>2027년 2월 28일 일요일</p><p>그랜드 머큐어 앰배서더 창원</p><p class="muted">낮 12시 20분 · 그랜드볼룸</p><button class="wide solid" id="ics">캘린더에 추가하기</button>');else if(k==='upload')show('<h2>사진 보내기</h2><p>여러분이 담은 우리의 결혼식</p><input type="file" accept="image/*,.heic" multiple class="field" id="files"><div id="fileCount" class="muted"></div><button class="wide solid" id="send">사진 전송하기</button><p class="muted">파일 선택만 테스트합니다. 실제 업로드는 하지 않습니다.</p>')}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.open)modal(b.dataset.open);if(b.dataset.note!==undefined){let n=notes.find(row=>row.id===b.dataset.note);if(!n)return;show(`<div class="ticket"><small>${esc(n.side)}</small><h2>축하 메시지</h2><p style="min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.msg)}</p><p style="text-align:right">보낸 사람 · ${esc(n.name)}</p><button data-open="all">전체 목록</button></div>`)}if(b.classList.contains('demo'))toast('실제 정보 연동 전인 시안입니다.');if(b.id==='checkTicket')ticket();if(b.id==='later')dismiss();if(b.id==='send')toast($('files').files.length?$('files').files.length+'장 선택 완료 · 실제 전송 없음':'사진을 먼저 선택해 주세요.')});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='noteForm'){const f=new FormData(e.target),name=f.get('name').trim(),msg=f.get('msg').trim();if(!name||!msg){toast('성함과 메시지를 입력해주세요.');return}saveGuest(e.target,name,f.get('side'),msg)}else if(e.target.id==='entryForm'){const name=$('entryName').value.trim();if(!name)return toast('성함을 입력해주세요.');entry={name,no:'DEMO-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()};persist();renderTicket();ticket()}});
 document.addEventListener('change',e=>{if(e.target.id==='files')$('fileCount').textContent=e.target.files.length+'장의 사진이 선택되었습니다.'});$('close').onclick=dismiss;$('overlay').onclick=e=>{if(e.target===$('overlay'))dismiss()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom').classList.contains('show'))unzoom();else dismiss()}});
 $('copy').onclick=async()=>{if(location.protocol==='file:'){toast('로컬 시안입니다. 공개 주소는 배포 후 연결됩니다.');return}try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('주소를 복사했습니다.')}catch{toast('복사가 지원되지 않습니다.')}};
-$('hintTest').onclick=()=>{scroll.scrollTop=$('galleryWrap').offsetTop-65;runHint()};$('test').onclick=()=>{if(found)ticket();else appear()};$('dateTest').onclick=()=>{eventDay=!eventDay;dateMode()};$('reset').onclick=()=>{found=false;entry=null;notes=initialNotes();hintShown=false;eventDay=false;lp=false;playing=false;$('record').inert=true;$('music').setAttribute('aria-expanded','false');$('arm').setAttribute('aria-pressed','false');persist();render();renderTicket();dismiss();unzoom();$('lucky').classList.remove('show');$('record').classList.remove('show');$('disc').classList.remove('play');$('arm').classList.remove('play');updateMusic();scroll.scrollTop=0;gallery.scrollLeft=0;document.querySelectorAll('details').forEach(d=>d.open=false);dateMode();schedule()};schedule();checkGallery();
+$('hintTest').onclick=()=>{scroll.scrollTop=$('galleryWrap').offsetTop-65;runHint()};$('test').onclick=()=>{if(found)ticket();else appear()};$('dateTest').onclick=()=>{eventDay=!eventDay;dateMode()};$('reset').onclick=()=>{found=false;entry=null;hintShown=false;eventDay=false;lp=false;playing=false;$('record').inert=true;$('music').setAttribute('aria-expanded','false');$('arm').setAttribute('aria-pressed','false');persist();render();renderTicket();dismiss();unzoom();$('lucky').classList.remove('show');$('record').classList.remove('show');$('disc').classList.remove('play');$('arm').classList.remove('play');updateMusic();scroll.scrollTop=0;gallery.scrollLeft=0;document.querySelectorAll('details').forEach(d=>d.open=false);dateMode();schedule()};schedule();checkGallery();
 
 function finishDrag(){
   armStart=null;
@@ -211,4 +202,77 @@ document.addEventListener('click',async e=>{
    try{await navigator.clipboard.writeText(btn.dataset.number);toast('번호를 복사했어요.')}
    catch{const range=document.createRange();range.selectNodeContents(btn.previousElementSibling);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);toast('선택한 번호를 길게 눌러 복사해 주세요.')}
  }
+});
+
+const guestEndpoint=directoryConfig.url+'/rest/v1/guestbook';
+const guestHeaders={apikey:directoryConfig.key};
+const guestButton=document.querySelector('.book .row button');
+guestButton.textContent='＋ 축하 남기기';
+guestButton.dataset.open='write';
+guestButton.disabled=false;
+guestButton.style.cssText='flex:0 0 49%;margin-left:auto;min-height:44px';
+const guestStatus=document.createElement('div');
+guestStatus.setAttribute('role','status');
+guestButton.parentElement.after(guestStatus);
+let loadingVersion=0, saving=false;
+async function guestRequest(query,options={}){
+ const ctrl=new AbortController(), timeout=setTimeout(()=>ctrl.abort(),15000);
+ try{
+  const res=await fetch(guestEndpoint+query,{cache:'no-store',signal:ctrl.signal,headers:guestHeaders,...options});
+  if(!res.ok)throw Error(String(res.status));
+  return await res.json();
+ }finally{clearTimeout(timeout)}
+}
+function asNote(row){
+ return {id:row.id,name:row.name,side:row.side,msg:row.message};
+}
+async function loadGuests(){
+ const version=++loadingVersion;
+ try{
+  const rows=await guestRequest('?select=id,name,side,message&order=created_at.desc,id.desc');
+  if(version!==loadingVersion)return;
+  notes=rows.map(asNote);
+  render();
+  guestStatus.replaceChildren();
+ }catch{
+  if(version!==loadingVersion)return;
+  const retry=document.createElement('button');
+  retry.textContent='방명록을 불러오지 못했어요. 다시 시도';
+  retry.onclick=loadGuests;
+  guestStatus.replaceChildren(retry);
+ }
+}
+async function saveGuest(form,name,side,message){
+ if(saving)return;
+ const button=form.querySelector('button'), notice=form.nextElementSibling;
+ saving=true;
+ button.disabled=true;
+ button.textContent='등록 중…';
+ const id=form.dataset.uuid ||= crypto.randomUUID();
+ try{
+  const [row]=await guestRequest('?select=id,name,side,message',{
+   method:'POST',headers:{...guestHeaders,'Content-Type':'application/json',Prefer:'return=representation'},
+   body:JSON.stringify({id,name,side,message})
+  });
+  ++loadingVersion;
+  notes=[asNote(row),...notes.filter(n=>n.id!==id)];
+  render();
+  guestStatus.replaceChildren();
+  if(form.isConnected)dismiss();
+  toast('축하 메시지를 남겼어요.');
+  loadGuests();
+ }catch(error){
+  const msg=error.message==='409'?'이미 등록된 글이에요. 목록을 확인해 주세요.':'등록을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.';
+  if(error.message==='409')loadGuests();
+  if(form.isConnected)notice.textContent=msg;
+  else toast(msg);
+ }finally{
+  saving=false;
+  button.disabled=false;
+  button.textContent='등록하기';
+ }
+}
+loadGuests();
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&!saving&&!$('overlay').classList.contains('show'))loadGuests();
 });
