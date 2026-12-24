@@ -1,4 +1,7 @@
 'use strict';
+const photoTest=new URLSearchParams(location.search).get('photoTest');
+const testingPhotos=['demo','drive'].includes(photoTest);
+const simulate=photoTest==='demo';
 const $=id=>document.getElementById(id), scroll=$('scroll'), gallery=$('gallery');
 const key='wedding-0228-demo-v1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
@@ -14,7 +17,7 @@ $('thumbs').addEventListener('click',e=>{
  if(i>=0)gallery.scrollTo({left:i*(gallery.children[1].offsetLeft-gallery.children[0].offsetLeft),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
 });
 $('cal').innerHTML=['일','월','화','수','목','금','토','',...Array.from({length:28},(_,i)=>i+1)].map(n=>`<span class="${n===28?'date':''}">${n}</span>`).join('');
-function dateMode(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>+parts.find(p=>p.type===t).value;const d=Math.round((Date.UTC(2027,1,28)-Date.UTC(get('year'),get('month')-1,get('day')))/86400000);$('day').textContent=eventDay||d===0?'오늘, 결혼합니다!':d>0?'결혼식까지 '+d+'일 남았습니다':'결혼한 지 '+Math.abs(d)+'일';$('uploadBtn').textContent=d>0?'2월 28일 사진 업로드 OPEN':'사진 업로드하기';$('uploadBtn').disabled=d>0;$('dateTest').textContent=eventDay?'현재 날짜로 복귀':'예식 당일 모드'}dateMode();setInterval(()=>{const day=new Date(Date.now()+32400000).getUTCDate();if(day!==lastDay){lastDay=day;dateMode()}},1000);document.addEventListener('visibilitychange',dateMode);
+function dateMode(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>+parts.find(p=>p.type===t).value;const d=Math.round((Date.UTC(2027,1,28)-Date.UTC(get('year'),get('month')-1,get('day')))/86400000);$('day').textContent=eventDay||d===0?'오늘, 결혼합니다!':d>0?'결혼식까지 '+d+'일 남았습니다':'결혼한 지 '+Math.abs(d)+'일';$('uploadBtn').textContent=d>0?'2월 28일 사진 업로드 OPEN':'사진 업로드하기';$('uploadBtn').disabled=d>0&&!testingPhotos;if(testingPhotos)$('uploadBtn').textContent=simulate?'모의 전송 테스트':'드라이브 저장 테스트';$('dateTest').textContent=eventDay?'현재 날짜로 복귀':'예식 당일 모드'}dateMode();setInterval(()=>{const day=new Date(Date.now()+32400000).getUTCDate();if(day!==lastDay){lastDay=day;dateMode()}},1000);document.addEventListener('visibilitychange',dateMode);
 function card(n,i){return `<button class="note ${n.side==='신랑 측'?'groom':n.side==='공통'?'common':''}" data-note="${esc(n.id)}"><span class="tab">${esc(n.side)}</span><span class="paper"><b>${esc(n.name)}</b><span>↗</span></span></button>`}
 function render(){
  $('notes').hidden=!notes.length;
@@ -109,7 +112,7 @@ let lastDay=new Date(Date.now()+32400000).getUTCDate();
 
 
 // Start once the bookshop layers are ready.
-const opening=$('intro');
+const opening=$('intro');if(testingPhotos)opening.hidden=true;
 function startOpening(){
   scroll.scrollTop=0;
   opening.hidden=false;
@@ -293,7 +296,9 @@ function photoData(file){
 }
 function showUpload(){
  if($('uploadBtn').disabled)return;
- show(`<h2>사진 보내기</h2><p>두 사람에게 사진 원본을 보내 주세요.</p>
+ show(`<h2>${simulate?'모의 전송':testingPhotos?'드라이브 저장 테스트':'사진 보내기'}</h2>
+ <p>${simulate?'사진을 전송하거나 저장하지 않아요.':testingPhotos?'실제 하객 업로드 폴더에 저장돼요.':'두 사람에게 사진 원본을 보내 주세요.'}</p>
+ ${photoTest==='drive'?'<input class="field" id="testCode" type="password" autocomplete="off" placeholder="테스트 코드 입력" aria-label="테스트 코드">':''}
  <input type="file" aria-label="보낼 사진 선택" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple class="field" id="files">
  <p class="muted">장당 15MB 이하 · JPG, PNG, WebP, HEIC, HEIF<br>원본에 촬영 위치가 포함될 수 있어요.</p>
  <progress style="width:100%" aria-label="전송 진행률" hidden></progress>
@@ -307,11 +312,13 @@ function showUpload(){
   total=queue.length;
   const invalid=queue.find(f=>!f.size||f.size>15*1024*1024||!photoType(f));
   btn.disabled=!total||!!invalid;
-  btn.textContent='사진 전송하기';
+  btn.textContent=simulate?'모의 전송하기':'사진 전송하기';
   status.textContent=invalid?invalid.name+'의 형식이나 용량을 확인하고 다시 선택해 주세요.':total+'장 선택';
  };
  btn.onclick=async()=>{
   if(!queue.length||btn.disabled)return;
+  const testCode=$('testCode')?.value.trim();
+  if(photoTest==='drive'&&!testCode){status.textContent='테스트 코드를 입력해 주세요.';return;}
   btn.disabled=input.disabled=$('close').disabled=true;
   btn.textContent='전송 중…';
   bar.hidden=false;
@@ -323,9 +330,10 @@ function showUpload(){
     status.textContent=(bar.value+1)+' / '+total+'장 전송 중 · 화면을 닫지 마세요.';
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),120000);
     try{
+     if(simulate){await new Promise(resolve=>setTimeout(resolve,650));bar.value++;continue;}
      const base64=await photoData(file);
      const res=await fetch(uploadEndpoint,{method:'POST',credentials:'omit',signal:ctrl.signal,
-      headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({type:photoType(file),base64})});
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({type:photoType(file),base64,testCode})});
      if(!res.ok||(await res.json()).success!==true)failed.push(file);
     }catch{failed.push(file)}
     finally{clearTimeout(timer)}
@@ -341,7 +349,7 @@ function showUpload(){
    btn.textContent='미확인 사진만 다시 보내기';
    btn.disabled=false;
   }else{
-   status.textContent=total+'장 모두 저장됐어요. 고맙습니다!';
+   status.textContent=simulate?total+'장 모의 전송 완료 · 실제 저장 없음':total+'장 모두 저장됐어요. 고맙습니다!';
    input.value='';
    btn.textContent='확인';
    btn.disabled=false;
@@ -349,4 +357,9 @@ function showUpload(){
    input.hidden=true;
   }
  };
+}
+
+if(testingPhotos){
+ $('uploadBtn').scrollIntoView({block:'center'});
+ showUpload();
 }
