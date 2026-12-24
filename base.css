@@ -1,0 +1,106 @@
+
+:root{--cream:#fbfbeb;--blue:#829bbb;--red:#801e13;--ink:#292522}
+*{box-sizing:border-box}
+body{margin:0;background:#e5e1dc;color:var(--ink);font:15px/1.7 Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--red);background:transparent;color:var(--red);padding:10px;min-height:44px}
+button:focus-visible{outline:3px solid #315b80}
+h2{color:var(--red);text-align:center;font-size:24px;margin:0 0 16px}
+p{margin:8px 0}
+small{font-size:12px}
+.phone{width:393px;height:852px;position:relative;overflow:hidden;background:var(--cream);margin:12px auto;border:1px solid #aaa}
+.scroll{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+section{padding:25px 22px}
+.center{text-align:center}
+.blue{background:var(--blue)}
+.red{background:var(--red);color:var(--cream)}
+.red h2{color:var(--cream)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+.wide{width:100%}
+.solid{background:var(--red);color:var(--cream)}
+.hero{height:430px}
+.cover{padding:0 0 24px}
+.photo{background:#cdc5b9;overflow:hidden;display:grid;place-items:center;color:#655c54}
+.photo svg{width:100%;height:100%;display:block}
+.names{position:relative;margin:-52px 15px 20px;font:bold italic 48px Georgia;color:var(--red);line-height:1;transform:rotate(-7deg);text-shadow:2px 2px var(--cream),-2px -2px var(--cream)}
+.names span{display:block;text-align:right;color:var(--blue);text-shadow:1px 1px var(--ink)}
+.info{padding:0 22px}
+.info b{display:inline-block;width:45px;color:var(--red)}
+.portrait{height:110px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px;margin:10px 0}
+.cal span{padding:7px 0}
+.date{background:var(--red);color:var(--cream);border-radius:50%}
+.gallery{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-right:58px}
+.pic{flex:0 0 83%;height:245px;border:0;padding:0;scroll-snap-align:start}
+.wrap{position:relative}
+.hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+.hint.run{animation:hint 3s both}
+.hint div{background:#2228;color:white;padding:10px 15px;border-radius:35px;display:flex;align-items:center;gap:10px}
+.hint span{font-size:25px;animation:arrow 1s infinite}
+@keyframes hint{0%,100%{opacity:0}
+15%,80%{opacity:1}
+}
+@keyframes arrow{50%{transform:translateX(6px)}
+}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.thumb{aspect-ratio:1;min-height:0;padding:0;border:0}
+.thumb.active{outline:2px solid var(--red);outline-offset:-2px}
+details{border-bottom:1px solid #b8aa9c}
+summary{cursor:pointer;padding:12px 3px;list-style:none;display:flex;justify-content:space-between}
+summary:after{content:'+'}
+details[open] summary:after{content:'−'}
+.red details{background:var(--cream);color:var(--ink);padding:0 10px;margin:8px 0}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;margin:14px 0}
+.note{border:0;padding:0;text-align:left;color:var(--ink)}
+.tab{display:table;padding:3px 8px;background:var(--blue);font-size:11px}
+.groom .tab{background:var(--red);color:var(--cream)}
+.common .tab{background:#d8c7af}
+.paper{display:flex;justify-content:space-between;border:1px solid #b9aa9a;background:#fbfbeb;padding:12px}
+.music{position:absolute;top:10px;right:10px;z-index:5;border-radius:24px;background:var(--cream);font-size:12px}
+.record{position:absolute;top:95px;right:-100px;width:200px;height:200px;transform:translateX(115%);transition:transform .55s;z-index:4;pointer-events:none}
+.record.show{transform:none;pointer-events:auto}
+.disc{width:100%;height:100%;border-radius:50%;background:repeating-radial-gradient(circle,#202020 0 3px,#454545 4px,#202020 5px);display:grid;place-items:center}
+.disc.play{animation:spin 5s linear infinite}
+.label{width:76px;height:76px;border-radius:50%;background:var(--red);color:var(--cream);display:grid;place-items:center;font:italic 19px Georgia}
+.arm{position:absolute;top:-30px;left:38px;width:62px;height:120px;padding:0;border:0;transform-origin:top right;transform:rotate(23deg);transition:transform .45s;touch-action:none}
+.arm.play{transform:rotate(-9deg)}
+@keyframes spin{to{transform:rotate(360deg)}
+}
+.intro{position:absolute;inset:0;background:var(--red);color:var(--cream);display:grid;place-items:center;z-index:30;visibility:hidden;pointer-events:none}
+.intro.run{animation:intro 2.5s both}
+.intro strong{font:bold italic 70px Georgia;display:block}
+.intro.run strong{animation:pop .85s both}
+@keyframes intro{0%,72%{visibility:visible;opacity:1}
+100%{visibility:hidden;opacity:0}
+}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-15deg)}
+to{opacity:1;transform:none}
+}
+.lucky{position:absolute;display:none;width:48px;height:48px;min-height:0;border:0;padding:2px;z-index:7}
+.lucky.show{display:block;animation:ball 6.5s both}
+@keyframes ball{0%{opacity:0;transform:translateX(15px) rotate(150deg)}
+15%,82%{opacity:1;transform:none}
+100%{opacity:0;transform:translateX(-15px) rotate(-90deg)}
+}
+.overlay,.zoom{position:absolute;inset:0;background:#29252299;display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
+.overlay.show,.zoom.show{display:flex}
+.zoom{background:#201e1bed;cursor:zoom-out;padding:12px}
+.zoom svg{width:100%;max-height:92%}
+.modal{background:var(--cream);width:100%;max-height:86%;overflow:auto;position:relative;padding:30px 20px 20px}
+.close{position:absolute;top:0;right:4px;border:0;font-size:24px}
+.field{display:block;width:100%;background:transparent;border:1px solid #b9aa9a;padding:10px;margin:6px 0 12px}
+.ticket{border:3px double var(--red);color:var(--red);text-align:center;padding:15px 10px}
+.toast{display:none;position:absolute;bottom:12px;left:12px;right:12px;background:var(--ink);color:white;z-index:40;padding:10px;text-align:center;font-size:12px}
+.tools{width:393px;margin:8px auto;display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.tools button{font-size:12px;min-height:32px;padding:5px}
+.muted{font-size:12px;color:#6a6055}
+.footer{padding:20px}
+.map{height:165px;background:#e4dfd5}
+.map svg{width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.intro.run{animation:none;visibility:hidden}
+.disc.play,.hint span,.lucky.show{animation:none}
+.hint.run{animation:none;opacity:1}
+.record,.arm{transition:none}
+}
+

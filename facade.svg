@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 393 852">
+<defs>
+<linearGradient id="cloth"><stop stop-color="#42191b"/><stop offset=".035" stop-color="#803831"/><stop offset=".07" stop-color="#471c1c"/><stop offset=".09" stop-color="#77322c"/><stop offset=".94" stop-color="#672626"/><stop offset="1" stop-color="#441c1c"/></linearGradient>
+<linearGradient id="foil"><stop stop-color="#b08b5c"/><stop offset=".47" stop-color="#ecd49c"/><stop offset="1" stop-color="#bb915b"/></linearGradient>
+<path id="leaf" d="M0 0Q7-12 19-8Q11 1 0 0M0 0Q7 12 19 8Q11-1 0 0"/>
+</defs>
+<path fill="url(#cloth)" fill-rule="evenodd" d="M0 0H393V852H0ZM45.5 144H347.5V794H45.5Z"/>
+<g fill="none" stroke="url(#foil)" stroke-width=".8">
+<path d="M37 18H356Q356 32 373 32V820Q356 820 356 834H37Q37 820 20 820V32Q37 32 37 18Z"/>
+<rect x="39" y="137" width="315" height="664"/><rect x="42" y="140" width="309" height="658"/>
+<path d="M55 115H165M228 115H338M154 45H239"/>
+</g>
+<g text-anchor="middle" fill="url(#foil)" font-family="Georgia,serif">
+<text x="196.5" y="93" font-size="42" letter-spacing="7">BOOKS</text>
+<text x="196.5" y="824" font-size="11" letter-spacing="4">MMXXVII</text></g>
+<g fill="#d4b57f"><path d="M196 105L200 115L196 125L192 115Z"/><use href="#leaf" transform="translate(202 115)"/><use href="#leaf" transform="translate(190 115) scale(-1 1)"/></g></svg>

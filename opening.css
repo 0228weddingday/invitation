@@ -1,0 +1,54 @@
+#intro{
+ --pause:.55s; --swing:2.6s; --fade:.45s; --approach:1.05s;
+ position:absolute;inset:0;display:block;overflow:hidden;
+ background:var(--cream);visibility:visible;pointer-events:auto;
+}
+.storefront,.casing{position:absolute;inset:0;width:100%;height:100%}
+.storefront{transform-origin:50% 57%}
+.bookshop,.portal{position:absolute;left:45.5px;top:144px;width:302px;height:650px}
+.portal{perspective:1050px;overflow:hidden}
+.oak,.panel{position:absolute;inset:0;width:100%;height:100%}
+.oak{transform-origin:100% 50%;transform-style:preserve-3d}
+.plaque{position:absolute;top:86px;left:51px;width:200px;transform-origin:50% 5px}
+.plaque svg{display:block;width:100%;margin-bottom:-3px}
+.plaque div{background:var(--cream);border:3px solid #171714;border-radius:9px;text-align:center;font:italic bold 37px/1.18 Georgia,serif;color:var(--red);padding:10px 0 12px;box-shadow:3px 4px #171714}
+.plaque small{display:block;color:#171714;font:bold 17px Georgia,serif;letter-spacing:4px;margin:4px 0 0 4px}
+#intro.run{animation:enterShop var(--fade) calc(var(--pause) + var(--swing)) ease-in-out both}
+.run .storefront{animation:walkIn calc(var(--swing) + var(--fade) - var(--approach)) calc(var(--pause) + var(--approach)) ease-in-out both}
+.run .oak{animation:openDoor var(--swing) var(--pause) cubic-bezier(.38,0,.59,1) both}
+.run .plaque{animation:sway var(--swing) var(--pause) ease-in-out both}
+@keyframes sway{0%,100%{transform:rotate(0deg)}22%{transform:rotate(-4deg)}46%{transform:rotate(2.6deg)}68%{transform:rotate(-1.3deg)}85%{transform:rotate(.5deg)}}
+@keyframes openDoor{from{transform:rotateY(0)}to{transform:rotateY(-98deg)}}
+@keyframes walkIn{from{transform:scale(1)}to{transform:scale(1.45)}}
+@keyframes enterShop{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){#intro,#intro.run{visibility:hidden;animation:none;pointer-events:none}#intro *{animation:none}}
+#intro[hidden]{display:none}
+
+.shopCanvas{position:absolute;width:393px;height:852px;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--shop-scale,1))}
+#intro:not(.run) .shopCanvas{opacity:0}
+#intro.run .shopCanvas{opacity:1}
+#intro .casing{pointer-events:none}
+
+/* Clothbound bookshop */
+#intro{background:#612723}
+.storefront{isolation:isolate}
+.storefront:after,.oak:after{content:"";position:absolute;inset:0;pointer-events:none;background:url(linen.svg) repeat;mix-blend-mode:soft-light;opacity:.66}
+.oak:after{opacity:.38}
+.storefront:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 48% 35%,transparent 40%,rgba(34,10,10,.22))}
+.bookshop{filter:brightness(.86) saturate(.78)}
+.plaque div{background:#692a26;color:#eed7a4;border:1px solid #c5a36c;outline:1px solid #b58c58;outline-offset:-6px;border-radius:2px;box-shadow:0 4px 10px #21100c55;font:italic 36px/1.2 Georgia,serif;padding:15px 0 17px;text-shadow:0 1px #481c17}
+.plaque small{color:#e2c38d;font:14px Georgia,serif;letter-spacing:3px;margin-top:7px}
+.plaque svg circle{fill:#c9a674;stroke:none}
+
+/* Printed shelves and gold glints inside the glass */
+.bookshop{filter:none}
+.rings{position:absolute;width:160px;left:116.5px;top:448px;pointer-events:none}
+.shine{transform-box:fill-box;transform-origin:center;opacity:0;filter:drop-shadow(0 0 4px #fff6a6)}
+.halo{opacity:.35}
+@media(prefers-reduced-motion:no-preference){
+ .run .shine{animation:goldFlash 1.18s 1.91s ease-in-out both}
+ .run .shine.second{animation-delay:2.24s;animation-duration:.85s}
+ .run .halo{animation:goldGlow 1.65s 1.55s ease-in-out both}
+}
+@keyframes goldFlash{0%,100%{opacity:0;transform:scale(.08) rotate(-12deg)}45%{opacity:1;transform:scale(1) rotate(0deg)}65%{opacity:.88;transform:scale(.78) rotate(6deg)}}
+@keyframes goldGlow{0%,100%{opacity:.28}52%{opacity:1}}

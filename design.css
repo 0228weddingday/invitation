@@ -1,0 +1,53 @@
+body{background:#eee8dd;word-break:keep-all}
+.phone{margin:0 auto;border:0;box-shadow:0 0 36px #35281914}
+body:not(.testing) .tools{display:none}
+.scroll{overscroll-behavior:contain}
+header{margin:0 20px;border-bottom:2px solid;padding:23px 0 14px;color:var(--red);font-size:13px}
+header b{font-size:16px;letter-spacing:-1px}
+.music{right:20px;top:12px;padding:0 15px;font-weight:bold;min-height:40px}
+h1{font:900 43px/1.2 "Apple SD Gothic Neo",sans-serif;text-align:center;letter-spacing:-3px;color:var(--red);margin:22px 0}
+h1 span{display:inline-block;transform:rotate(10deg);margin-left:3px}
+.frame{position:relative;margin:0 20px}
+.hero{height:348px;border-radius:50% 50% 0 0;border:2px solid var(--red)}
+.photo{grid-template-rows:100%;grid-template-columns:100%}
+.photo img,.zoom img{width:100%;height:100%;object-fit:cover}
+.zoom img{object-fit:contain}
+.names{position:absolute;bottom:-25px;left:0;right:0;margin:0;text-align:center;font:bold 47px/1.3 "AppleMyungjo","Noto Serif CJK KR",serif;letter-spacing:-3px;paint-order:stroke fill;-webkit-text-stroke:7px var(--cream);text-shadow:2px 4px var(--cream)}
+.names em{font:italic bold 53px Georgia}
+.info{margin:69px 21px 0;border-block:3px double var(--red);padding:14px 5px;line-height:2;font-weight:600;letter-spacing:-.5px}
+.info b{width:60px;font-size:13px;letter-spacing:3px}
+section{padding:42px 23px}
+.cover{padding-bottom:36px}
+.cover+section{background:#e0e7ea}
+h2{letter-spacing:-1.4px;font-size:27px}
+.portrait{height:135px;border:1px solid var(--ink);border-radius:50%}
+.portrait:first-child{transform:rotate(-5deg)}
+.portrait+div{transform:rotate(5deg)}
+.row small{padding:12px 0;font-weight:bold}
+.blue .cal,.blue #day,.blue h2{color:var(--ink)}
+.blue button{background:var(--cream);font-weight:bold}
+button:disabled{color:#524b46;cursor:default}
+.row button{font-size:13px;padding:8px 2px}
+.gallery{padding:0}
+.pic{height:294px;flex-basis:86%}
+.gallery:after{content:"";flex:0 0 calc(14% - 9px)}
+.note,.paper b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ticket{overflow-wrap:anywhere}
+.map{margin:12px auto}
+.intro strong{font-size:90px}
+.footer{padding-bottom:48px}
+
+.info{position:relative}
+#noticeBtn{position:absolute;right:0;top:36px;padding:0 8px;border:0;text-decoration:underline;text-underline-offset:4px;font-weight:bold;font-size:13px;background:var(--cream)}
+#music,#checkTicket{position:absolute;right:19px;top:11px;z-index:6;width:44px;height:44px;padding:9px;border-radius:50%;background:var(--cream);color:var(--red);border:1px solid var(--red)}
+#music svg,#checkTicket svg{display:block;width:100%;height:100%}
+#music.playing{background:var(--red);color:var(--cream)}
+#checkTicket{top:64px;padding:7px}
+#record{top:149px}
+.guestNotice{text-align:center;padding:8px 0}
+.guestNotice small{letter-spacing:2px;color:var(--red);font-weight:bold}
+.guestNotice h2{font-size:23px;margin:4px 0 21px;border-bottom:3px double var(--red);padding-bottom:13px}
+.guestNotice h3{color:var(--red);margin:0;font-size:17px}
+.guestNotice p{font-size:15px;line-height:1.8;margin:5px 0 0;letter-spacing:-.45px}
+.guestNotice hr{border:0;border-top:2px dashed var(--blue);margin:20px 0}
+.guestNotice button{margin-top:24px}

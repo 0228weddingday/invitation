@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 650">
+<defs><linearGradient id="wood"><stop stop-color="#411a18"/><stop offset=".08" stop-color="#75332a"/><stop offset=".54" stop-color="#662723"/><stop offset=".98" stop-color="#501f1d"/><stop offset="1" stop-color="#361617"/></linearGradient>
+<linearGradient id="brass" x2="0" y2="1"><stop stop-color="#947040"/><stop offset=".35" stop-color="#e1c797"/><stop offset="1" stop-color="#997340"/></linearGradient></defs>
+<path fill="url(#wood)" fill-rule="evenodd" d="M0 0H302V650H0ZM34 39H268V471H34Z"/>
+<g fill="none" stroke="#be9768" stroke-width=".9"><rect x="7" y="8" width="288" height="634"/><rect x="29" y="34" width="244" height="442"/><rect x="32" y="37" width="238" height="436"/><rect x="29" y="506" width="244" height="111"/><rect x="34" y="511" width="234" height="101"/></g>
+<rect x="34" y="39" width="234" height="432" fill="#302820" opacity=".26"/>
+<path fill="#fff0cb" opacity=".09" d="M34 155L150 39H218L34 223ZM34 235L230 39H249L34 254Z"/>
+<g fill="url(#brass)"><rect x="10" y="373" width="14" height="66" rx="7"/><circle cx="17" cy="392" r="10"/><rect x="15" y="389" width="49" height="7" rx="3"/><rect x="93" y="549" width="116" height="25" rx="2"/></g>
+<path fill="#49241f" d="M101 558H201V564H101ZM15 415H19V425H15Z"/></svg>
