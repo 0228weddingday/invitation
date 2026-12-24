@@ -54,57 +54,9 @@ gallery.addEventListener('scroll',()=>{
  [...$('thumbs').children].forEach((t,j)=>{t.classList.toggle('active',i===j);t.setAttribute('aria-current',String(i===j))});
 });
 scroll.addEventListener('scroll',()=>{if(scroll.scrollTop>0) $('names').classList.add('revealed');checkGallery()});
-// Set the public audio URL here once the recording is ready.
-const musicSource='';
-const soundtrack=new Audio();
-soundtrack.loop=true;
-if(musicSource)soundtrack.src=musicSource;
-let hideRecord,playRequest=0,waitingForTap=false;
-function presentRecord(on){
- lp=on;
- $('record').classList.toggle('show',lp);
- $('music').setAttribute('aria-expanded',String(lp));
- lockBackground();
-}
-function displayMusic(on){
- playing=on;
- for(const id of ['disc','arm']){
-  $(id).classList.toggle('play',on);
-  $(id).setAttribute('aria-pressed',String(on));
- }
- $('music').classList.toggle('playing',playing);
- $('music').setAttribute('aria-label',on?'음악 끄기':'음악 재생');
-}
-async function startMusic(){
- clearTimeout(hideRecord);
- const request=++playRequest;
- presentRecord(true);
- waitingForTap=false;
- if(!musicSource){displayMusic(true);return}
- try{
-  await soundtrack.play();
-  if(request===playRequest)displayMusic(true);
- }catch(err){
-  if(request!==playRequest)return;
-  displayMusic(false);
-  waitingForTap=err.name==='NotAllowedError';
-  if(!waitingForTap)toast('음악을 불러올 수 없어요.');
- }
-}
-function musicToggle(){
- if(!playing)return startMusic();
- ++playRequest;
- waitingForTap=false;
- soundtrack.pause();
- displayMusic(false);
- clearTimeout(hideRecord);
- hideRecord=setTimeout(()=>presentRecord(false),1000);
-}
 $('disc').onclick=musicToggle;
-$('music').onclick=musicToggle;
-document.addEventListener('click',e=>{
- if(waitingForTap&&!e.target.closest('#record,#music'))startMusic();
-},true);
+function musicToggle(){playing=!playing;$('disc').classList.toggle('play',playing);$('arm').classList.toggle('play',playing);updateMusic();$('arm').setAttribute('aria-pressed',String(playing))}
+$('music').onclick=()=>{lp=!lp;updateMusic();$('record').inert=!lp;$('lucky').classList.remove('show');$('record').classList.toggle('show',lp);$('music').setAttribute('aria-expanded',String(lp))};
 $('arm').onpointerdown=e=>{armStart={x:e.clientX,y:e.clientY};$('arm').setPointerCapture?.(e.pointerId)};$('arm').onpointerup=()=>{if(armStart){finishDrag();musicToggle()}};$('arm').onpointercancel=finishDrag;$('arm').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();musicToggle()}};
 function appear(){return;clearTimeout(hideTimer);if(document.hidden||found||$('overlay').classList.contains('show')||$('zoom').classList.contains('show')||lp)return;const left=Math.random()>.5,l=$('lucky');l.style.left=left?'5px':'auto';l.style.right=left?'auto':'5px';l.style.top=(24+Math.random()*51)+'%';l.classList.remove('show');void l.offsetWidth;l.classList.add('show');hideTimer=setTimeout(()=>l.classList.remove('show'),6500)}
 function schedule(){return;clearTimeout(appearTimer);if(!found)appearTimer=setTimeout(()=>{appear();schedule()},6500+Math.random()*8500)}
@@ -123,7 +75,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)ret
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='noteForm'){const f=new FormData(e.target),name=f.get('name').trim(),msg=f.get('msg').trim();if(!name||!msg){toast('성함과 메시지를 입력해주세요.');return}saveGuest(e.target,name,f.get('side'),msg)}else if(e.target.id==='entryForm'){const name=$('entryName').value.trim();if(!name)return toast('성함을 입력해주세요.');entry={name,no:'DEMO-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()};persist();renderTicket();ticket()}});
 $('close').onclick=dismiss;$('overlay').onclick=e=>{if(e.target===$('overlay'))dismiss()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom').classList.contains('show'))unzoom();else dismiss()}});
 $('copy').onclick=async()=>{if(location.protocol==='file:'){toast('로컬 시안입니다. 공개 주소는 배포 후 연결됩니다.');return}try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('주소를 복사했습니다.')}catch{toast('복사가 지원되지 않습니다.')}};
-$('hintTest').onclick=()=>{scroll.scrollTop=$('galleryWrap').offsetTop-65;runHint()};$('test').onclick=()=>{if(found)ticket();else appear()};$('dateTest').onclick=()=>{eventDay=!eventDay;dateMode()};$('reset').onclick=()=>{found=false;entry=null;hintShown=false;eventDay=false;lp=false;playing=false;$('record').inert=true;$('music').setAttribute('aria-expanded','false');$('arm').setAttribute('aria-pressed','false');persist();render();renderTicket();dismiss();unzoom();$('lucky').classList.remove('show');$('record').classList.remove('show');$('disc').classList.remove('play');$('arm').classList.remove('play');soundtrack.pause();displayMusic(false);scroll.scrollTop=0;gallery.scrollLeft=0;document.querySelectorAll('details').forEach(d=>d.open=false);dateMode();schedule()};schedule();checkGallery();
+$('hintTest').onclick=()=>{scroll.scrollTop=$('galleryWrap').offsetTop-65;runHint()};$('test').onclick=()=>{if(found)ticket();else appear()};$('dateTest').onclick=()=>{eventDay=!eventDay;dateMode()};$('reset').onclick=()=>{found=false;entry=null;hintShown=false;eventDay=false;lp=false;playing=false;$('record').inert=true;$('music').setAttribute('aria-expanded','false');$('arm').setAttribute('aria-pressed','false');persist();render();renderTicket();dismiss();unzoom();$('lucky').classList.remove('show');$('record').classList.remove('show');$('disc').classList.remove('play');$('arm').classList.remove('play');updateMusic();scroll.scrollTop=0;gallery.scrollLeft=0;document.querySelectorAll('details').forEach(d=>d.open=false);dateMode();schedule()};schedule();checkGallery();
 
 function finishDrag(){
   armStart=null;
@@ -151,6 +103,7 @@ function lockBackground(){
 let lastDay=new Date(Date.now()+32400000).getUTCDate();
 
 
+// Start once the bookshop layers are ready.
 const opening=$('intro');if(testingPhotos)opening.hidden=true;
 function startOpening(){
   scroll.scrollTop=0;
@@ -177,7 +130,13 @@ Promise.all([...opening.querySelectorAll('img')].map(loadLayer)).then(()=>{
  if(!opening.hidden)requestAnimationFrame(startOpening);
 },()=>{clearTimeout(timeout);opening.hidden=true});
 
-if(!testingPhotos)startMusic();
+function updateMusic(){
+  $('disc').setAttribute('aria-pressed',String(playing));
+  $('music').classList.toggle('playing',playing);
+  $('music').setAttribute('aria-label',(playing?'재생 중 · ':'')+'음악 플레이어 '+(lp?'접기':'열기'));
+}
+
+
 function openNotice(){
 
   show($('noticeContent').innerHTML);
