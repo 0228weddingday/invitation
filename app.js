@@ -16,7 +16,7 @@ function persist(){try{localStorage.setItem(key,JSON.stringify({notes,found,entr
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 document.querySelectorAll('.portrait').forEach((el,i)=>el.innerHTML=art(-1-i));
-gallery.innerHTML=photos.map((_,i)=>`<button class="photo pic" data-photo="${i}" aria-label="사진 ${i+1} 확대">${art(i)}</button>`).join('');
+gallery.innerHTML=photos.map((_,i)=>`<div class="photo pic" data-photo="${i}">${art(i)}</div>`).join('');
 $('thumbs').innerHTML=photos.map((_,i)=>`<button class="photo thumb ${i===0?'active':''}" aria-current="${i===0}" aria-label="${i+1}번째 사진으로 이동"></button>`).join('');
 $('thumbs').addEventListener('click',e=>{
  const i=[...$('thumbs').children].indexOf(e.target.closest('button'));
@@ -50,6 +50,7 @@ gallery.addEventListener('scroll',()=>{
  [...$('thumbs').children].forEach((t,j)=>{t.classList.toggle('active',i===j);t.setAttribute('aria-current',String(i===j))});
 });
 scroll.addEventListener('scroll',()=>{if(scroll.scrollTop>0) $('names').classList.add('revealed');checkGallery()});
+$('disc').onclick=musicToggle;
 function musicToggle(){playing=!playing;$('disc').classList.toggle('play',playing);$('arm').classList.toggle('play',playing);updateMusic();$('arm').setAttribute('aria-pressed',String(playing))}
 $('music').onclick=()=>{lp=!lp;updateMusic();$('record').inert=!lp;$('lucky').classList.remove('show');$('record').classList.toggle('show',lp);$('music').setAttribute('aria-expanded',String(lp))};
 $('arm').onpointerdown=e=>{armStart={x:e.clientX,y:e.clientY};$('arm').setPointerCapture?.(e.pointerId)};$('arm').onpointerup=()=>{if(armStart){finishDrag();musicToggle()}};$('arm').onpointercancel=finishDrag;$('arm').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();musicToggle()}};
@@ -66,7 +67,7 @@ renderTicket();
 function ticket(){show(entry?`<div class="ticket"><p>2027년 2월 28일</p><h2>상품 응모 확인증</h2><hr><b>${esc(entry.name)} 님</b><p>응모 번호 ${esc(entry.no)}</p><strong>응모 완료</strong><hr><p>두 사람이 준비한 작은 선물</p><small>시안용 확인증 · 실제 응모 없음</small></div>`:'<div class="ticket"><p>두 사람이 준비한 작은 선물</p><h2>행운을 발견했어요!</h2><p>숨겨진 야구공을 찾으셨군요.<br>상품 응모 기회를 획득했습니다.</p><form id="entryForm"><label for="entryName">성함</label><input id="entryName" class="field" required maxlength="40"><button class="wide solid">응모하기</button></form><button id="later">나중에 응모하기</button></div>')}
 $('lucky').onclick=()=>{found=true;$('lucky').classList.remove('show');clearTimeout(appearTimer);persist();renderTicket();ticket()};
 function modal(k){if(k==='write')show('<h2>축하 남기기</h2><form id="noteForm"><label>성함<input name="name" class="field" required maxlength="25"></label><label>구분<select name="side" class="field"><option>신랑 측</option><option>신부 측</option><option>공통</option></select></label><label>축하 메시지<textarea name="msg" class="field" rows="5" maxlength="300" required></textarea></label><button class="wide solid">등록하기</button></form><p class="muted">현재 브라우저에만 저장됩니다.</p>');else if(k==='all')show('<h2>방명록</h2><div class="notes">'+notes.map(card).join('')+'</div>');else if(k==='schedule')show('<h2>일정 저장</h2><p>2027년 2월 28일 일요일</p><p>그랜드 머큐어 앰배서더 창원</p><p class="muted">낮 12시 20분 · 그랜드볼룸</p><button class="wide solid" id="ics">캘린더에 추가하기</button>');else if(k==='upload')show('<h2>사진 보내기</h2><p>여러분이 담은 우리의 결혼식</p><input type="file" accept="image/*,.heic" multiple class="field" id="files"><div id="fileCount" class="muted"></div><button class="wide solid" id="send">사진 전송하기</button><p class="muted">파일 선택만 테스트합니다. 실제 업로드는 하지 않습니다.</p>')}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.open)modal(b.dataset.open);if(b.dataset.photo!==undefined)zoom(+b.dataset.photo);if(b.dataset.note!==undefined){let n=notes[+b.dataset.note];show(`<div class="ticket"><small>${esc(n.side)}</small><h2>축하 메시지</h2><p style="min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.msg)}</p><p style="text-align:right">보낸 사람 · ${esc(n.name)}</p><button data-open="all">전체 목록</button></div>`)}if(b.classList.contains('demo'))toast('실제 정보 연동 전인 시안입니다.');if(b.id==='checkTicket')ticket();if(b.id==='later')dismiss();if(b.id==='send')toast($('files').files.length?$('files').files.length+'장 선택 완료 · 실제 전송 없음':'사진을 먼저 선택해 주세요.')});
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.open)modal(b.dataset.open);if(b.dataset.note!==undefined){let n=notes[+b.dataset.note];show(`<div class="ticket"><small>${esc(n.side)}</small><h2>축하 메시지</h2><p style="min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.msg)}</p><p style="text-align:right">보낸 사람 · ${esc(n.name)}</p><button data-open="all">전체 목록</button></div>`)}if(b.classList.contains('demo'))toast('실제 정보 연동 전인 시안입니다.');if(b.id==='checkTicket')ticket();if(b.id==='later')dismiss();if(b.id==='send')toast($('files').files.length?$('files').files.length+'장 선택 완료 · 실제 전송 없음':'사진을 먼저 선택해 주세요.')});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='noteForm'){const f=new FormData(e.target),name=f.get('name').trim(),msg=f.get('msg').trim();if(!name||!msg){toast('성함과 메시지를 입력해주세요.');return}notes.unshift({name,side:f.get('side'),msg});persist();render();dismiss();toast('현재 브라우저에 축하 메시지가 추가됐어요.')}else if(e.target.id==='entryForm'){const name=$('entryName').value.trim();if(!name)return toast('성함을 입력해주세요.');entry={name,no:'DEMO-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()};persist();renderTicket();ticket()}});
 document.addEventListener('change',e=>{if(e.target.id==='files')$('fileCount').textContent=e.target.files.length+'장의 사진이 선택되었습니다.'});$('close').onclick=dismiss;$('overlay').onclick=e=>{if(e.target===$('overlay'))dismiss()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom').classList.contains('show'))unzoom();else dismiss()}});
 $('copy').onclick=async()=>{if(location.protocol==='file:'){toast('로컬 시안입니다. 공개 주소는 배포 후 연결됩니다.');return}try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('주소를 복사했습니다.')}catch{toast('복사가 지원되지 않습니다.')}};
@@ -134,6 +135,7 @@ Promise.all([...opening.querySelectorAll('img')].map(loadLayer)).then(()=>{
 },()=>{clearTimeout(timeout);opening.hidden=true});
 
 function updateMusic(){
+  $('disc').setAttribute('aria-pressed',String(playing));
   $('music').classList.toggle('playing',playing);
   $('music').setAttribute('aria-label',(playing?'재생 중 · ':'')+'음악 플레이어 '+(lp?'접기':'열기'));
 }
@@ -161,3 +163,42 @@ function fitInvitation(){
 fitInvitation();
 window.addEventListener('resize',fitInvitation);
 
+
+const directoryConfig={url:'',key:''};
+const familyLists=Object.create(null);
+function escDirectory(value){return esc(value)}
+async function loadDirectory(){
+ const {url,key}=directoryConfig;
+ if(!url||!key)return;
+ const response=await fetch(url+'/rest/v1/invitation_directory?select=section,items',{headers:{apikey:key},cache:'no-store'});
+ if(!response.ok)throw Error('directory');
+ for(const {section,items} of await response.json()){
+  if(!/^(tel|bank)[01]$/.test(section)||!Array.isArray(items)||items.length!==3||!items.every(v=>typeof v==='string'))continue;
+  familyLists[section]=items;
+ }
+ if(familyLists.tel0&&familyLists.tel1)document.querySelectorAll('.family [data-list]').forEach(b=>b.hidden=false);
+ if(familyLists.bank0&&familyLists.bank1){
+  for(const id of ['bank0','bank1'])$(id).innerHTML=familyRows(id);
+  $('accounts').hidden=false;
+ }
+}
+loadDirectory().catch(()=>console.warn('연락처 정보를 가져오지 못했습니다.'));
+function familyRows(key){
+   const isTel=key.startsWith('tel'), side=key.endsWith('0')?'신랑':'신부';
+   const rows=familyLists[key].map((value,i)=>{
+     const label=side+['',' 부',' 모'][i],digits=value.replace(/[^0-9]/g,'');
+     const text=isTel?'<a href="tel:'+digits+'">'+escDirectory(value)+'</a>':'<span>'+escDirectory(value)+'</span>';
+     return '<div><b>'+label+'</b>'+text+'<button data-number="'+digits+'" aria-label="'+label+(isTel?' 전화번호':' 계좌번호')+' 복사"></button></div>';
+   }).join('');
+   return rows;
+}
+
+document.addEventListener('click',async e=>{
+ const key=e.target.closest('[data-list]')?.dataset.list;
+ if(key==='tel0'||key==='tel1')show('<div class="familyList phones">'+familyRows(key)+'</div>');
+ const btn=e.target.closest('[data-number]');
+ if(btn){
+   try{await navigator.clipboard.writeText(btn.dataset.number);toast('번호를 복사했어요.')}
+   catch{const range=document.createRange();range.selectNodeContents(btn.previousElementSibling);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);toast('선택한 번호를 길게 눌러 복사해 주세요.')}
+ }
+});
