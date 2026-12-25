@@ -228,12 +228,12 @@ body:not(.testing) #music,body:not(.testing) #checkTicket{position:absolute}
 .compose textarea.field{height:103px;resize:none}
 .compose textarea::placeholder{font-size:11px}
 .compose .fine{text-align:center;margin-top:6px}
-.readNote{padding-top:19px;padding-bottom:11px}
+.readNote{padding-top:19px;padding-bottom:15px}
 .readNote h2{width:111px;height:34px;line-height:32px;border-radius:50%;border:1px solid var(--red);margin:0 auto 27px}
 .readNote .words{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
-.readNote .signature{padding:12px 10px;min-height:45px;margin:20px 0 8px;font-weight:700;overflow-wrap:anywhere;background:#898989;color:#100f0d}
-.readNote .groom{background:var(--red);color:var(--cream)}
-.readNote .bride{background:var(--blue,#829bbb)}
+.readNote .signature{padding:12px 10px;min-height:45px;margin:25px 0 10px;font-weight:700;overflow-wrap:anywhere;background:rgba(137,137,137,.25);color:#000}
+.readNote .groom{background:rgba(128,30,19,.2)}
+.readNote .bride{background:rgba(130,155,187,.25)}
 .readNote .fine{text-align:right}
 .sendPhotos{padding:25px 18px 11px}
 .sendPhotos .pickPhotos{display:flex;align-items:center;justify-content:center;gap:5px;position:relative;cursor:pointer;border:1px solid var(--red);height:44px;margin:12px 0 9px;font-size:12px;font-weight:700}
