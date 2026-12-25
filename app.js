@@ -27,6 +27,7 @@ function render(){
 function toast(t){clearTimeout(toastTimer);$('toast').textContent=t;$('toast').style.display='block';toastTimer=setTimeout(()=>$('toast').style.display='none',2300)}
 let previousFocus=null;
 function show(html){
+ $('close').onclick=dismiss;
   if($('overlay').classList.contains('show')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
     $('modalBody').animate([{opacity:0},{opacity:1}],{duration:280});
 $('overlay').querySelector('.modal').scrollTop=0;if(!$('overlay').classList.contains('show'))previousFocus=document.activeElement;$('modalBody').innerHTML=html;$('overlay').classList.add('show');scroll.style.overflowY='hidden';lockBackground();$('lucky').classList.remove('show');$('close').focus({preventScroll:true})}
@@ -70,8 +71,28 @@ function renderTicket(){
 renderTicket();
 function ticket(){show(entry?`<div class="ticket"><p>2027년 2월 28일</p><h2>상품 응모 확인증</h2><hr><b>${esc(entry.name)} 님</b><p>응모 번호 ${esc(entry.no)}</p><strong>응모 완료</strong><hr><p>두 사람이 준비한 작은 선물</p><small>시안용 확인증 · 실제 응모 없음</small></div>`:'<div class="ticket"><p>두 사람이 준비한 작은 선물</p><h2>행운을 발견했어요!</h2><p>숨겨진 야구공을 찾으셨군요.<br>상품 응모 기회를 획득했습니다.</p><form id="entryForm"><label for="entryName">성함</label><input id="entryName" class="field" required maxlength="40"><button class="wide solid">응모하기</button></form><button id="later">나중에 응모하기</button></div>')}
 $('lucky').onclick=()=>{found=true;$('lucky').classList.remove('show');clearTimeout(appearTimer);persist();renderTicket();ticket()};
-function modal(k){if(k==='write')show('<h2>축하 남기기</h2><form id="noteForm"><label>성함<input name="name" class="field" required maxlength="25"></label><label>구분<select name="side" class="field"><option>신랑 측</option><option>신부 측</option><option>공통</option></select></label><label>축하 메시지<textarea name="msg" class="field" rows="5" maxlength="300" required></textarea></label><button class="wide solid">등록하기</button></form><p class="muted">이름과 축하 메시지는 청첩장을 보는 분들께 공개됩니다.</p>');else if(k==='all')show('<h2>방명록</h2><div class="notes">'+notes.map(card).join('')+'</div>');else if(k==='upload')showUpload()}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.open)modal(b.dataset.open);if(b.dataset.note!==undefined){let n=notes.find(row=>row.id===b.dataset.note);if(!n)return;show(`<div class="ticket"><small>${esc(n.side)}</small><h2>축하 메시지</h2><p style="min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.msg)}</p><p style="text-align:right">보낸 사람 · ${esc(n.name)}</p><button data-open="all">전체 목록</button></div>`)}if(b.classList.contains('demo'))toast('실제 정보 연동 전인 시안입니다.');if(b.id==='checkTicket')ticket();if(b.id==='later')dismiss();});
+function writeNote(){
+ show(`<div class="paperPanel compose"><h2>축하 남기기</h2>
+ <form id="noteForm">
+ <label>이름<input name="name" class="field" required maxlength="25"></label>
+ <label class="sidePick">구분<select name="side" class="field"><option>신랑 측</option><option>신부 측</option><option>공통</option></select></label>
+ <label>축하의 한마디<textarea name="msg" class="field" maxlength="200" required placeholder="200자 이내로 작성 가능합니다."></textarea></label>
+ <button class="wide solid">등록하기</button></form>
+ <div class="fine" role="status">이름과 메시지는 청첩장을 보는 분들께 공개됩니다.</div></div>`);
+}
+function readNote(n,fromList){
+ const side=n.side==='신랑 측'?'groom':n.side==='신부 측'?'bride':'common';
+ const timestamp=new Date(n.created);
+ const parts=Number.isFinite(timestamp.getTime())?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(timestamp):[];
+ const field=k=>parts.find(t=>t.type===k)?.value;
+ const date=parts.length?`${field('year')}년 ${field('month')}월 ${field('day')}일 ${field('hour')}:${field('minute')} 작성`:'';
+ show(`<article class="paperPanel readNote"><h2>축하의 한마디</h2><div class="words">${esc(n.msg)}</div>
+ <div class="signature ${side}" aria-label="${esc(n.side)} ${esc(n.name)}">${esc(n.name)}</div>
+ <div class="fine">${date}</div></article>`);
+ if(fromList)$('close').onclick=()=>modal('all');
+}
+function modal(k){if(k==='write')writeNote();else if(k==='all')show('<h2>방명록</h2><div class="notes">'+notes.map(card).join('')+'</div>');else if(k==='upload')showUpload()}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.open)modal(b.dataset.open);if(b.dataset.note!==undefined){let n=notes.find(row=>row.id===b.dataset.note);if(!n)return;readNote(n,!!b.closest('#modalBody'))}if(b.classList.contains('demo'))toast('실제 정보 연동 전인 시안입니다.');if(b.id==='checkTicket')ticket();if(b.id==='later')dismiss();});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='noteForm'){const f=new FormData(e.target),name=f.get('name').trim(),msg=f.get('msg').trim();if(!name||!msg){toast('성함과 메시지를 입력해주세요.');return}saveGuest(e.target,name,f.get('side'),msg)}else if(e.target.id==='entryForm'){const name=$('entryName').value.trim();if(!name)return toast('성함을 입력해주세요.');entry={name,no:'DEMO-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()};persist();renderTicket();ticket()}});
 $('close').onclick=dismiss;$('overlay').onclick=e=>{if(e.target===$('overlay'))dismiss()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom').classList.contains('show'))unzoom();else dismiss()}});
 $('copy').onclick=async()=>{if(location.protocol==='file:'){toast('로컬 시안입니다. 공개 주소는 배포 후 연결됩니다.');return}try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('주소를 복사했습니다.')}catch{toast('복사가 지원되지 않습니다.')}};
@@ -221,12 +242,12 @@ async function guestRequest(query,options={}){
  }finally{clearTimeout(timeout)}
 }
 function asNote(row){
- return {id:row.id,name:row.name,side:row.side,msg:row.message};
+ return {id:row.id,name:row.name,side:row.side,msg:row.message,created:row.created_at};
 }
 async function loadGuests(){
  const version=++loadingVersion;
  try{
-  const rows=await guestRequest('?select=id,name,side,message&order=created_at.desc,id.desc');
+  const rows=await guestRequest('?select=id,name,side,message,created_at&order=created_at.desc,id.desc');
   if(version!==loadingVersion)return;
   notes=rows.map(asNote);
   render();
@@ -247,7 +268,7 @@ async function saveGuest(form,name,side,message){
  button.textContent='등록 중…';
  const id=form.dataset.uuid ||= crypto.randomUUID();
  try{
-  const [row]=await guestRequest('?select=id,name,side,message',{
+  const [row]=await guestRequest('?select=id,name,side,message,created_at',{
    method:'POST',headers:{...guestHeaders,'Content-Type':'application/json',Prefer:'return=representation'},
    body:JSON.stringify({id,name,side,message})
   });
@@ -293,27 +314,29 @@ function photoData(file){
 }
 function showUpload(){
  if($('uploadBtn').disabled)return;
- show(`<h2>${simulate?'모의 전송':testingPhotos?'드라이브 저장 테스트':'사진 보내기'}</h2>
- <p>${simulate?'사진을 전송하거나 저장하지 않아요.':testingPhotos?'실제 하객 업로드 폴더에 저장돼요.':'두 사람에게 사진 원본을 보내 주세요.'}</p>
+ show(`<div class="paperPanel sendPhotos">
+ <h2>우리의 결혼식을 담아주세요!</h2>
+ ${testingPhotos?'<div class="fine">'+(simulate?'모의 전송 · 실제 저장되지 않아요.':'테스트 · 실제 드라이브에 저장돼요.')+'</div>':''}
  ${photoTest==='drive'?'<input class="field" id="testCode" type="password" autocomplete="off" placeholder="테스트 코드 입력" aria-label="테스트 코드">':''}
- <label class="field" style="position:relative;min-height:48px;box-sizing:border-box;text-align:center;cursor:pointer">
-  <span>사진 선택하기</span>
-  <input type="file" aria-label="사진 선택하기" accept="image/*" multiple id="files" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px">
- </label>
- <p class="muted">장당 15MB 이하 · JPG, PNG, WebP, HEIC, HEIF<br>원본에 촬영 위치가 포함될 수 있어요.</p>
- <progress style="width:100%" aria-label="전송 진행률" hidden></progress>
- <p id="fileCount" role="status" style="overflow-wrap:anywhere"></p>
- <button class="wide solid" id="send" disabled>사진 전송하기</button>`);
+ <label class="pickPhotos"><span aria-hidden="true">＋</span>사진 등록
+ <input type="file" aria-label="사진 등록" accept="image/*" multiple id="files"></label>
+ <div class="fine">・ 사진 1장당 최대 15MB<br>・ 1회 최대 10장 업로드 가능<br>・ JPG, PNG, WebP, HEIC, HEIF 지원</div>
+ <progress value="0" max="1" aria-label="전송 진행률"></progress>
+ <div class="fine" id="waitHint">・ 전송이 완료될 때까지 잠시만 기다려 주세요.</div>
+ <div id="fileCount" role="status"></div>
+ <button class="wide solid" id="send" hidden disabled>사진 전송하기</button></div>`);
  const input=$('files'),status=$('fileCount'),btn=$('send'),bar=$('modalBody').querySelector('progress');
  let queue=[],total=0;
  input.onchange=()=>{
-  bar.hidden=true;
+  bar.value=0;
   queue=Array.from(input.files);
   total=queue.length;
   const invalid=queue.find(f=>!f.size||f.size>15*1024*1024||!photoType(f));
-  btn.disabled=!total||!!invalid;
+  btn.hidden=btn.disabled=!total||total>10||!!invalid;
+  if(total>10){status.textContent='한 번에 10장까지 선택해 주세요.';return;}
+  if(!total){status.textContent='';return;}
   btn.textContent=simulate?'모의 전송하기':'사진 전송하기';
-  status.textContent=invalid?invalid.name+'의 형식이나 용량을 확인하고 다시 선택해 주세요.':total+'장 선택';
+  status.textContent=invalid?invalid.name+'의 형식이나 용량을 확인하고 다시 선택해 주세요.':total+'장 선택 · 원본에 촬영 위치가 포함될 수 있어요.';
  };
  btn.onclick=async()=>{
   if(!queue.length||btn.disabled)return;
@@ -354,7 +377,7 @@ function showUpload(){
    btn.textContent='확인';
    btn.disabled=false;
    btn.onclick=dismiss;
-   input.parentElement.style.display='none';
+   input.parentElement.style.display='none';$('waitHint').hidden=true;
   }
  };
 }

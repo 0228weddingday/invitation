@@ -211,3 +211,39 @@ body:not(.testing) #music,body:not(.testing) #checkTicket{position:absolute}
 }
 .cover #hero::before{padding:19px}
 .cover #hero::after{padding:10px;box-shadow:inset 0 1px 2px #bd6251,inset 0 -2px 2px #4a0906,inset 0 0 0 4px #791910,inset 0 0 0 6px #5b0b08,inset 0 0 0 7px #a54030}
+
+/* Guestbook & guest photos — 330px Illustrator panels */
+.modal:has(.paperPanel){width:330px;max-width:100%;padding:0;border:1px solid var(--red);background:#fbfbeb}
+.modal:has(.paperPanel) #close{top:0;right:0;width:34px;height:34px;min-height:0;padding:0;font:20px/30px Arial;color:var(--red);background:none;z-index:2}
+.paperPanel{padding:25px 19px 14px;text-align:left;color:#171412;letter-spacing:-.3px;font:500 14px/20px Pretendard,sans-serif}
+.paperPanel h2{font:700 15px/20px Pretendard,sans-serif;letter-spacing:-.5px;text-align:center;color:var(--red);margin:0 0 17px}
+.paperPanel .fine{font-size:10px;line-height:14px;color:#716f66}
+.paperPanel .solid{height:45px;padding:0;font-size:14px;font-weight:700;color:var(--cream);background:var(--red)}
+.paperPanel .solid:active{color:var(--red);background:var(--cream)}
+.paperPanel [hidden]{display:none}
+.compose label{display:block;position:relative;margin-bottom:14px;font-size:12px;line-height:16px;font-weight:700}
+.paperPanel .field{border:1px solid var(--red);border-radius:0;margin:4px 0 0;height:41px;padding:6px 9px;color:inherit;font:500 16px/20px Pretendard,sans-serif}
+.compose select{appearance:none}
+.compose .sidePick:after{content:'';position:absolute;right:11px;bottom:17px;border:5px solid transparent;border-top:8px solid var(--red);border-bottom:none;pointer-events:none}
+.compose textarea.field{height:103px;resize:none}
+.compose textarea::placeholder{font-size:11px}
+.compose .fine{text-align:center;margin-top:6px}
+.readNote{padding-top:19px;padding-bottom:11px}
+.readNote h2{width:111px;height:34px;line-height:32px;border-radius:50%;border:1px solid var(--red);margin:0 auto 27px}
+.readNote .words{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.readNote .signature{padding:12px 10px;min-height:45px;margin:20px 0 8px;font-weight:700;overflow-wrap:anywhere;background:#898989;color:#100f0d}
+.readNote .groom{background:var(--red);color:var(--cream)}
+.readNote .bride{background:var(--blue,#829bbb)}
+.readNote .fine{text-align:right}
+.sendPhotos{padding:25px 18px 11px}
+.sendPhotos .pickPhotos{display:flex;align-items:center;justify-content:center;gap:5px;position:relative;cursor:pointer;border:1px solid var(--red);height:44px;margin:12px 0 9px;font-size:12px;font-weight:700}
+.pickPhotos span{width:14px;height:14px;line-height:14px;border-radius:50%;text-align:center;background:var(--red);color:var(--cream)}
+.pickPhotos input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pickPhotos:focus-within{outline:2px solid var(--blue)}
+.sendPhotos progress{display:block;appearance:none;width:100%;height:7px;border:1px solid var(--red);background:transparent;margin:11px 0 3px}
+.sendPhotos progress::-webkit-progress-bar{background:transparent}
+.sendPhotos progress::-webkit-progress-value{background:var(--red)}
+.sendPhotos progress::-moz-progress-bar{background:var(--red)}
+.sendPhotos #fileCount:not(:empty){font-size:12px;margin:8px 0;overflow-wrap:anywhere}
+.compose select.field{font-size:12px}
+.modal:has(.paperPanel) #close:focus-visible{outline:1px dotted var(--red);outline-offset:-6px}
